@@ -1,9 +1,4 @@
-/* abap2UI5 Insights - the one stylesheet. A reading site: ink on white, a
- * narrow measure for the essays, the brand red of the logo for links and
- * for "you are here", nothing else coloured. Light and dark follow the
- * reader's system. Nothing that needs a script, no inline style anywhere -
- * the policy (src/layouts/Page.astro) refuses both.
- *
+/* The essays use a narrow measure. The index adds architecture.css.
  * The tokens are CONVENTION.md §2 of abap2UI5/abap2UI5.github.io, copied, not
  * imported: the family shares a convention, never a file. */
 
@@ -90,25 +85,7 @@ code, pre, kbd { font-family: var(--mono); }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 20; padding: 8px 14px; border-radius: 8px; background: var(--brand); color: #fff; }
 .skip:focus { top: 12px; }
 
-/* ---- the top line: the brand leading home, the breadcrumb (CONVENTION §1) */
-/* the bar of the home page, rule for rule: 56px high, 14px type, no
- * rule under it - the four sites read as one */
-.topline {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  width: 100%; min-height: 56px; margin: 0 auto; padding-top: 4px; padding-bottom: 4px;
-  font-size: 14px; line-height: 1.6;
-}
-.topline a { color: var(--muted); font-weight: 500; text-decoration: none; }
-.topline a:hover { color: var(--brand); }
-.sites { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.sites .sep { color: var(--line); }
-.sites .brand { display: inline-flex; align-items: center; gap: 8px; margin-right: 8px; color: var(--ink); font-weight: 700; letter-spacing: -.01em; }
-.sites .brand img { width: 22px; height: 22px; }
-/* the current page: a 2px line in the accent under it, taking no height */
-.sites [aria-current="page"] {
-  color: var(--ink); font-weight: 600;
-  border-bottom: 2px solid var(--brand); padding-bottom: 1px; margin-bottom: -3px;
-}
+html { scroll-padding-top: 80px; }
 
 /* ---- the foot: the home page's, exactly - "MIT licensed · About" ------- */
 main.wrap { padding-bottom: 32px; }
@@ -116,41 +93,6 @@ main.wrap { padding-bottom: 32px; }
 .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 8px; }
 .foot a { color: var(--muted); text-decoration: none; }
 .foot a:hover { color: var(--brand); }
-
-/* ---- the index: the home page's, rule for rule -------------------------- */
-/* the title, then a group per part with its line and its essays
- * as a list - .hello, .welcome and .group are the classes and
- * the rules of https://abap2ui5.github.io/ */
-.hello { display: flex; align-items: center; gap: 24px; margin: 28px 0 32px; }
-.hello-text { flex: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
-.welcome { margin: 0; color: var(--ink); font-size: clamp(28px, 4vw, 40px); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; }
-.hello-lead { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
-@media (max-width: 620px) {
-  .hello { margin: 24px 0 28px; }
-  }
-/* the axis, in HTML: a card as wide as the text, three columns side by
- * side, stacked on a phone */
-.axis { margin: 0 0 40px; }
-.axis-card { padding: 22px 24px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-alt); }
-.axis-head { margin: 0 0 16px; color: var(--ink); font-size: 13.5px; font-weight: 700; }
-.axis-cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.axis-cols li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.axis-name { align-self: stretch; padding: 12px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 14.5px; font-weight: 500; }
-.axis-when { margin-top: 8px; color: var(--ink); font-size: 14px; font-weight: 700; }
-.axis-what { color: var(--muted); font-size: 13px; line-height: 1.4; }
-.axis-cols .hit .axis-name { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-strong); font-weight: 650; }
-.axis-cols .hit .axis-when { color: var(--brand-strong); }
-.axis figcaption { margin-top: 10px; text-align: center; color: var(--muted); font-size: 14px; }
-@media (max-width: 620px) {
-  .axis-card { padding: 18px 16px 14px; }
-  .axis-cols { grid-template-columns: 1fr; gap: 14px; }
-  .axis-cols li { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center; text-align: left; }
-  .axis-name { grid-row: span 2; text-align: center; }
-  .axis-when { margin-top: 0; }
-}
-.group { margin: 0 0 44px; }
-.group-lead { margin: 0 0 14px; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
-.group h2 { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
 
 /* an essay in a list: the number in its own column, the title, the line
  * under it - two lines at the measure rather than three columns */
@@ -244,6 +186,6 @@ article.essay .reading { margin: 14px 0 0; color: var(--muted); font-size: 13px;
 .part-end p { margin: 0; }
 
 @media print {
-  .topline, .skip, .foot, .pager, .part-end, .in-part { display: none; }
+  .skip, .foot, .pager, .part-end, .in-part { display: none; }
   body { font-size: 11pt; }
 }

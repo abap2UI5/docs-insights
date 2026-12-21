@@ -14,7 +14,7 @@ One of the abap2UI5 family of sites, next to the
 [page for decision makers](https://abap2ui5.github.io/docs-manager/): its own
 repository, build and deployment, nothing shared but the convention
 (`CONVENTION.md` in abap2UI5/abap2UI5.github.io). Built with
-[Astro](https://astro.build) into static pages without a script.
+[Astro](https://astro.build) into static pages. The index adds a local interactive diagram and search.
 
 ## Run it
 
@@ -62,13 +62,16 @@ A new essay anywhere but at the end shifts the numbers - and the slugs - of
 the essays after it; `AGENTS.md` lists what moves with them. `npm run check` tells you
 if a link points nowhere.
 
-## No script, no inline style
+## Architecture overview
 
-Every page carries a Content-Security-Policy of `script-src 'self';
-style-src 'self'`, and `npm test` fails a build that contains a `<script>`
-or a `style=""` attribute. Code is therefore highlighted by Prism (classes
-the stylesheet colours), not Shiki (a style attribute per token). The ABAP
-grammar is Prism's own.
+The index uses `src/lib/architecture.ts` for diagram labels, questions and
+references to essays by number. Review those references when renumbering.
+Chapter lists and links are built from the essay collection. The overview,
+questions, comparison and library are readable without JavaScript.
+
+Only the index loads `public/architecture.js` to switch diagrams and filter
+the rendered lists locally. All pages keep the same-origin policy for scripts
+and styles. Prism highlights code using CSS classes.
 
 ## Migration from the docs
 

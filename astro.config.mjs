@@ -4,11 +4,8 @@
 // repository, its own build, nothing shared but the convention
 // (CONVENTION.md in abap2UI5/abap2UI5.github.io).
 //
-// Static output only: no client component, no island, no script at all; the
-// policy is `script-src 'self'` and `style-src 'self'` (src/layouts/Page.astro),
-// and test/site.test.mjs fails a build with any script or inline style. That is
-// why code is highlighted by Prism and not Shiki: Prism marks tokens with
-// classes the stylesheet colours, Shiki writes a style attribute on every span.
+// The index loads a local module. Prism uses classes instead of inline styles
+// so all pages can share the same content security policy.
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
