@@ -139,11 +139,15 @@ test("ABAP is highlighted: Prism tokens, not plain text", () => {
   assert.match(essay, /<span class="token keyword">/);
 });
 
-test("the family's top line: the brand leads home, the breadcrumb marks the page", () => {
+test("the family's top line: the brand leads home, the switch identifies the architects section", () => {
   for (const file of pages) {
     const html = read(file);
     assert.match(html, /<a class="brand" href="https:\/\/abap2ui5\.github\.io\/">/, path.relative(DIST, file));
-    assert.match(html, /aria-current="page"/, path.relative(DIST, file));
+    assert.match(html, /popovertarget="family-roles">For architects/);
+    assert.match(html, /href="\/docs-insights\/" target="_self" aria-current="true"/);
+    for (const site of ["docs", "docs-manager"]) {
+      assert.ok(html.includes(`href="https://abap2ui5.github.io/${site}/"`));
+    }
   }
 });
 

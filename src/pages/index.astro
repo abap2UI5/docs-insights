@@ -27,7 +27,7 @@ const comparison = [
   ["What to plan for", "Extensions for interactions outside standard patterns", "Frontend development, deployment and offline sync if needed", "Server roundtrips, network latency and saved app state"],
 ];
 ---
-<Page title="Architecture & Insights · abap2UI5" description={description} trail={[{ text: "Architecture" }]}>
+<Page title="Architecture & Insights · abap2UI5" description={description}>
   <div class="architecture">
     <div class="head">
       <div>
@@ -129,7 +129,7 @@ const comparison = [
       <div class="filters" hidden>
         <label>
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-          <input type="search" aria-label="Search articles" placeholder="Search by topic, title or number">
+          <input id="search" type="search" aria-label="Search articles" placeholder="Search by topic, title or number">
         </label>
         <select aria-label="Filter by chapter">
           <option value="">All chapters</option>

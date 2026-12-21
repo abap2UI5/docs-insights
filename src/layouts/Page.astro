@@ -1,27 +1,16 @@
 ---
-/* The document around every page: head, the family's top line, the page, the
- * foot. The top line is CONVENTION.md §1 of abap2UI5/abap2UI5.github.io: the
- * logo and the word leading home, then the breadcrumb - Home / Insights on
- * the index, Home / Insights / #5 UI5 Over-the-Wire on an essay - with only
- * the last entry marked.
- *
- * THE POLICY. GitHub Pages sets no headers of ours, so the Content-Security-
- * Policy is a <meta>. Only the index loads a local module. No page uses inline
- * style; test/site.test.mjs holds every built page to it. */
 import "../styles/global.css";
+import FamilyHeader from "../components/FamilyHeader.astro";
 
-interface Crumb { text: string; href?: string }
 interface Props {
   title: string;
   description: string;
-  /* the trail below Home; the last entry is the current page */
-  trail: Crumb[];
   /* an <article> gets the narrow measure, the index the wide one */
   measure?: "article" | "index";
   /* an address that moved: the page names the new one and refreshes to it */
   redirect?: string;
 }
-const { title, description, trail, measure = "index", redirect } = Astro.props;
+const { title, description, measure = "index", redirect } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const canonical = new URL(redirect ?? Astro.url.pathname, Astro.site).href;
 const HOME = "https://abap2ui5.github.io/";
@@ -35,7 +24,7 @@ const CSP = [
   "base-uri 'self'",
   "form-action 'none'",
 ].join("; ");
-const last = trail.length - 1;
+
 ---
 <!doctype html>
 <html lang="en">
@@ -63,20 +52,7 @@ const last = trail.length - 1;
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topline wrap">
-  <nav class="sites" aria-label="Breadcrumb">
-    <a class="brand" href={HOME}><img src={`${base}logo.png`} alt="" width="22" height="22"> abap2UI5</a>
-    <a href={HOME}>Home</a>
-    {trail.map((crumb, i) => (
-      <>
-        <span class="sep" aria-hidden="true">/</span>
-        {i === last
-          ? <span aria-current="page">{crumb.text}</span>
-          : <a href={crumb.href}>{crumb.text}</a>}
-      </>
-    ))}
-  </nav>
-</div>
+<FamilyHeader />
 <main id="main" class={`wrap measure-${measure}`}>
   <slot />
 </main>

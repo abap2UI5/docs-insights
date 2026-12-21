@@ -69,3 +69,5 @@ window.addEventListener("hashchange", () => {
 });
 filter();
 filters.hidden = false;
+// A direct link from an essay can arrive before the filters become visible.
+if (input.matches(":target")) input.focus();
