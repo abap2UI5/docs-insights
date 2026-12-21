@@ -1,6 +1,6 @@
 // What the built site must keep, read off dist/ after `npm run build`.
 // node:test, no browser: the pages are static HTML, so the properties worth
-// holding are in the files - the addresses, the policy, no script and no
+// holding are in the files - the addresses, the policy, local scripts and no
 // inline style, every essay present, every local reference resolvable.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -101,11 +101,14 @@ test("every essay in src/content/essays has a page at its own slug", () => {
   for (const slug of slugs) assert.ok(fs.existsSync(path.join(DIST, slug, "index.html")), `${BASE}${slug}/`);
 });
 
-test("no page runs a script or carries an inline style, and the policy says so", () => {
+test("only the index loads the local architecture module under the site policy", () => {
   for (const file of pages) {
     const html = read(file);
     const page = path.relative(DIST, file);
-    assert.equal([...html.matchAll(/<script\b/gi)].length, 0, `${page}: a <script>`);
+    const scripts = html.match(/<script\b[\s\S]*?<\/script>/gi) ?? [];
+    assert.deepEqual(scripts, page === "index.html"
+      ? ['<script type="module" src="/docs-insights/architecture.js"></script>']
+      : [], page);
     assert.doesNotMatch(html, /\son[a-z]+=/i, `${page}: an inline event handler`);
     assert.doesNotMatch(html, /\sstyle="/i, `${page}: an inline style the policy would refuse`);
     const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
@@ -141,6 +144,20 @@ test("the family's top line: the brand leads home, the breadcrumb marks the page
     const html = read(file);
     assert.match(html, /<a class="brand" href="https:\/\/abap2ui5\.github\.io\/">/, path.relative(DIST, file));
     assert.match(html, /aria-current="page"/, path.relative(DIST, file));
+  }
+});
+
+test("architecture overview and answers link into the same essay collection", () => {
+  assert.match(home, /Architecture <span>&amp;<\/span> Insights/);
+  assert.match(home, new RegExp(`Browse ${slugs.length} articles`));
+  assert.equal((home.match(/class="topic"/g) ?? []).length, 6);
+  assert.match(home, /class="filters" hidden/);
+  for (const id of ["view-0", "view-1", "view-2"]) {
+    assert.ok(home.includes(`aria-controls="${id}"`));
+    assert.ok(home.includes(`id="${id}"`));
+  }
+  for (const id of ["rests", "how", "day", "where", "running", "coda"]) {
+    assert.ok(home.includes(`class="group" id="${id}"`));
   }
 });
 

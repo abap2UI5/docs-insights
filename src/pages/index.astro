@@ -1,76 +1,160 @@
 ---
-/* The index: the title as the home page (https://abap2ui5.github.io/) sets
- * it, the axis everything turns on, then one group per part - its name as
- * the home page's small uppercase heading, its line, and its essays as a
- * list: number, title, blurb. One column at the measure of an essay, so the
- * index and an essay share one left edge and one width. */
 import Page from "../layouts/Page.astro";
 import { getCollection } from "astro:content";
 import { PARTS } from "../lib/parts";
+import { icons, topics, views } from "../lib/architecture";
+import "../styles/architecture.css";
 
 const base = import.meta.env.BASE_URL;
 const essays = (await getCollection("essays")).sort((a, b) => a.data.number - b.data.number);
-const count = essays.length;
-/* where a newcomer starts: the smallest app, the idea, the roundtrip, the API */
-const START = [5, 6, 7, 17].map((n) => essays.find((e) => e.data.number === n)!);
-/* the axis everything turns on: three ways to put a UI5 screen in front of a
- * user, by the moment the screen is decided - HTML, so it stacks on a phone and
- * follows the reader's colour scheme */
-const AXIS = [
-  { name: "UI5 Freestyle", when: "build time", what: "a file in a frontend project" },
-  { name: "RAP / Fiori Elements", when: "activation time", what: "UI annotations on CDS" },
-  { name: "abap2UI5", when: "request time", what: "a string from an ABAP class", hit: true },
+const chapters = PARTS.map(part => ({
+  ...part,
+  items: essays.filter(e => e.data.part === part.id),
+}));
+function article(number: number) {
+  const essay = essays.find(e => e.data.number === number);
+  if (!essay) throw new Error(`Missing architecture reference #${number}`);
+  return { href: `${base}${essay.id}/`, title: essay.data.title, number };
+}
+const keywords = (number: number) => topics
+  .filter(t => t.articles.some(n => n === number))
+  .map(t => t.question + " " + t.subtitle).join(" ");
+const description = "See how abap2UI5 works, compare it with Fiori elements and UI5 freestyle, and decide where it fits in your SAP landscape.";
+const approaches = ["RAP + Fiori elements", "UI5 freestyle", "abap2UI5"];
+const comparison = [
+  ["Typical use case", "A list report with a standard object page", "A warehouse app that must keep working offline", "A report whose columns depend on runtime data"],
+  ["Where the UI is defined", "Annotations and page configuration", "Frontend views and controller code", "ABAP code that builds the view at runtime"],
+  ["What to plan for", "Extensions for interactions outside standard patterns", "Frontend development, deployment and offline sync if needed", "Server roundtrips, network latency and saved app state"],
 ];
-const description = `The ideas behind abap2UI5 in ${count} short technical essays: what it rests on, how it works under the app, a working day with it, where it belongs in the landscape and what running it takes.`;
 ---
-<Page title={`abap2UI5 Insights — ${count} short essays`} description={description} trail={[{ text: "Insights" }]} measure="article">
-  <div class="hello">
-    <div class="hello-text">
-      <h1 class="welcome">Insights</h1>
-      <p class="hello-lead">
-        abap2UI5 is a framework for building UI5 apps purely in ABAP: one class is one app. These {count} short
-        essays explain how it works and why, one idea each. Some take on an everyday problem, others step back
-        to the idea behind it: what happens when the ABAP server sends the <em>screen</em> instead of only
-        the data.
-      </p>
-      <p class="hello-lead">
-        New here? Start with
-        {START.map((e, i) => (
-          <>{i > 0 && (i === START.length - 1 ? " and " : ", ")}<a href={`${base}${e.id}/`}>#{e.data.number} {e.data.title}</a></>
-        ))}.
-      </p>
+<Page title="Architecture & Insights · abap2UI5" description={description} trail={[{ text: "Architecture" }]}>
+  <div class="architecture">
+    <div class="head">
+      <div>
+        <h1>Architecture <span>&amp;</span> Insights</h1>
+        <p class="lead">{description}</p>
+      </div>
+      <a class="explore" href="#articles">Browse {essays.length} articles ↓</a>
     </div>
-  </div>
-  <figure class="axis">
-    <div class="axis-card">
-      <p class="axis-head">When the screen is decided</p>
-      <ol class="axis-cols">
-        {AXIS.map((a) => (
-          <li class={a.hit ? "hit" : undefined}>
-            <span class="axis-name">{a.name}</span>
-            <span class="axis-when">{a.when}</span>
-            <span class="axis-what">{a.what}</span>
-          </li>
-        ))}
-      </ol>
+
+    <div class="diagram">
+      <div class="bar">
+        <h2 class="tag">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3h8v6H8zM2 16h7v5H2zm13 0h7v5h-7zM12 9v4M5 16v-3h14v3"/></svg>
+          Architecture overview
+        </h2>
+        <div class="steps" aria-label="Choose a view" role="group" hidden>
+          {views.map((view, i) => <button aria-pressed={i === 0 ? "true" : "false"} aria-controls={`view-${i}`}>{view.label}</button>)}
+        </div>
+      </div>
+      {views.map((view, i) => (
+        <div id={`view-${i}`} class="view" hidden={i !== 0}>
+          <div class="map">
+            <div class="sys">
+              <div class="zone">Browser</div>
+              <div class="node">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icons[view.client.icon]}/></svg>
+                {view.client.title}<small>{view.client.subtitle}</small>
+              </div>
+            </div>
+            <div class="wire">
+              <span>{view.request}</span>
+              <div class="line"></div><div class="line back"></div>
+              <b>{view.response}</b>
+            </div>
+            <div class="sys">
+              <div class="zone">ABAP server</div>
+              <div class="nodes">
+                {view.nodes.map((node, j) => (
+                  <>
+                    {j > 0 && <div class="line"></div>}
+                    <div class:list={["node", { hot: j === view.active }]}>
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icons[node.icon]}/></svg>
+                      {node.title}<small>{node.subtitle}</small>
+                    </div>
+                  </>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div class="caption">
+            <p>{view.caption}</p>
+            <a href={article(view.article).href}>{view.link} →</a>
+          </div>
+        </div>
+      ))}
     </div>
-    <figcaption>Three ways to build a UI5 screen, by the moment after which its definition can no longer change.</figcaption>
-  </figure>
-  {PARTS.map((part, i) => (
-    <section class="group" id={part.id}>
-      <h2>Part {i + 1} · {part.title}</h2>
-      <p class="group-lead">{part.lead}</p>
-      <ol class="essays">
-        {essays.filter((e) => e.data.part === part.id).map((e) => (
-          <li>
-            <a href={`${base}${e.id}/`}>
-              <span class="n">#{e.data.number}</span>
-              <span class="t">{e.data.title}</span>
-              <span class="d">{e.data.blurb}</span>
-            </a>
-          </li>
+
+    <section>
+      <h2 class="intro-heading">Explore by question</h2>
+      <div class="grid">
+        {topics.map(topic => (
+          <details class="topic" name="topics">
+            <summary class="card">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icons[topic.icon]}/></svg>
+              <strong>{topic.question}</strong>
+              <small>{topic.subtitle}</small>
+              <span aria-hidden="true" class="plus">+</span>
+            </summary>
+            <div class="detail">
+              <p>{topic.answer}</p>
+              {topic.articles.map(article).map(a => <a href={a.href}>#{a.number} {a.title} →</a>)}
+            </div>
+          </details>
         ))}
-      </ol>
+      </div>
     </section>
-  ))}
+
+    <section id="compare">
+      <h2 class="intro-heading">Choosing the right approach</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th>Decision</th>{approaches.map(name => <th scope="col">{name}</th>)}</tr></thead>
+          <tbody>
+            {comparison.map(([decision, ...cells]) => (
+              <tr><th scope="row">{decision}</th>{cells.map((text, i) => <td data-key={approaches[i]}>{text}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="case">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icons.layers}/></svg>
+        <p><strong>Already using RAP?</strong> Keep your business object and call it through EML from an abap2UI5 screen. Fiori elements can serve other users of the same object.</p>
+        <a href={article(36).href}>See how →</a>
+      </div>
+    </section>
+
+    <section id="articles">
+      <h2 class="intro-heading">Insights library</h2>
+      <div class="filters" hidden>
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" aria-label="Search articles" placeholder="Search by topic, title or number">
+        </label>
+        <select aria-label="Filter by chapter">
+          <option value="">All chapters</option>
+          {chapters.map(part => <option value={part.id}>{part.title}</option>)}
+        </select>
+        <button hidden>Clear filters</button>
+      </div>
+      <p role="status" id="count"></p>
+      {chapters.map((part, i) => (
+        <details class="group" id={part.id} open={i === 0}>
+          <summary>{part.title}<span class="total">{part.items.length} {part.items.length === 1 ? "article" : "articles"}</span></summary>
+          <ol class="library">
+            {part.items.map(e => (
+              <li data-number={e.data.number} data-topics={keywords(e.data.number)}>
+                <a class="row" href={`${base}${e.id}/`}>
+                  <span class="n">#{e.data.number}</span>
+                  <span><span class="t">{e.data.title}</span><small>{e.data.blurb}</small></span>
+                  <span aria-hidden="true" class="arrow">→</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ))}
+    </section>
+  </div>
+  <script type="module" src={`${base}architecture.js`} is:inline></script>
 </Page>
