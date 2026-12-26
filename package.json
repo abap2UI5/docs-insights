@@ -18,7 +18,7 @@
     "report:sentences": "node scripts/report-sentences.mjs"
   },
   "devDependencies": {
-    "astro": "7.3.8",
+    "astro": "7.5.3",
     "prismjs": "^1.30.0"
   }
 }
