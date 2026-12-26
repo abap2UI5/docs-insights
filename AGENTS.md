@@ -105,6 +105,6 @@ npm run report:sentences   # sentences over 35 words; a report, not a test
 - **No count in prose that goes stale.** The index computes how many essays
   there are; a sentence elsewhere ("thirty-seven essays") is one more place to
   forget. The home page's tile names none for the same reason.
-- **Toolchain:** Node 22 (`.nvmrc`, `engines`), astro pinned exactly (7.3.8),
+- **Toolchain:** Node 22 (`.nvmrc`, `engines`), astro pinned exactly (7.5.3),
   actions pinned to commits. Deployment needs Settings → Pages → Source:
   "GitHub Actions" once.
